@@ -1,0 +1,37 @@
+
+
+
+
+var search = document.getElementById("search")
+var container = document.querySelector(".product-container")
+var elements = container.querySelectorAll(".product-box")
+search.addEventListener("keyup",function(event){
+   var enteredtext=event.target.value.toLowerCase()
+
+
+    for(count=0;  count<elements.length; count=count+1){
+
+        var productname = elements[count].querySelector("p").textContent
+        if( productname.toLowerCase().indexOf(enteredtext)<0){
+            elements[count].style.display="none"
+        }
+        else{
+            elements[count].style.display="block"
+        }
+
+    }
+    
+})
+var sidenavbar = document.querySelector(".side-navbar")
+
+function showmenu(){
+    sidenavbar.style.left="0"
+
+}
+function closemenu(){
+    sidenavbar.style.left="-50%"
+}
+
+var search = document.getElementById("search")
+var container = document.querySelector(".product-container")
+var elements = container.querySelectorAll(".product-box")
