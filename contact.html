@@ -56,20 +56,20 @@
     <div class="details">
         <div class="details-box">
         <p>Name:</p>
-        <input type="text">
+        <input type="text" id="name" maxlength="100">
         </div>
 
 
         <div class="details-box">
         <p>Email:</p>
-        <input type="text">
+        <input type="email" id="email" maxlength="200">
         </div>
 
 
 
         <div class="details-box">
         <p>Message:</p>
-        <input type="text">
+        <input type="text" id="message" maxlength="2000">
         </div>
 
 
@@ -77,31 +77,13 @@
     </div>
     <div class="sub-btn" id="btn">
         <button>Submit</button>
+        <p id="form-status"></p>
     </div>
 
-
-<script src="contact.js"></script>
-
-
-
-
-
-
 </div>
 
 
 </div>
-
-
-    
-
-
-
-
-
-
-
-
 
 
 <div class="footer">
@@ -119,6 +101,9 @@
     
 </div>
 
+    <!-- Supabase library, then our connection, then the page script (order matters) -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+    <script src="supabase-config.js"></script>
     <script src="contact.js"></script>
 </body>
 </html>

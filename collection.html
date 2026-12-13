@@ -58,162 +58,12 @@
 
     <div class="products">
 
-
-        <div class="product-container">
-
-        <div class="product-box">
-            <img src="img/blue 2.png" alt="" height="200" width="200">
-            <p>Blue shirt</p>
-        </div>
-
-
-         <div class="product-box">
-            <img src="img/grey.png" alt="" height="200" width="200">
-            <p>Grey shirt</p>
-        </div>
-
-         <div class="product-box">
-            <img src="img/images.png" alt="" height="200" width="200">
-            <p>Dark Blue shirt</p>
-        </div>
-
-         <div class="product-box">
-            <img src="img/red.png" alt="" height="200" width="200">
-            <p>Red shirt</p>
-        </div>
-        
-        <div class="product-box">
-            <img src="img/yellow.png" alt="" height="200" width="200">
-            <p>yellow shirt</p>
-        </div>
-
-
-         <div class="product-box">
-            <img src="img/orange.png" alt="" height="200" width="200">
-            <p>Orange shirt</p>
-        </div>
-
-         <div class="product-box">
-            <img src="img/blue.png" alt="" height="200" width="200">
-            <p>Sky Blue shirt</p>
-        </div>
-
-         <div class="product-box">
-            <img src="img/ChatGPTImageMay20_2026_01_44_16PM.png" alt="" height="200" width="200">
-            <p>Navy Blue shirt</p>
-        </div>
-
-        <div class="product-box">
-            <img src="img/csk.png" alt="" height="200" width="200">
-            <p>CSK Jersey</p>
-        </div>
-
-
-         <div class="product-box">
-            <img src="img/rcb.png" alt="" height="200" width="200">
-            <p>RCB Jersey</p>
-        </div>
-
-         <div class="product-box">
-            <img src="img/lsg.png" alt="" height="200" width="200">
-            <p>LSG Jersey</p>
-        </div>
-
-         <div class="product-box">
-            <img src="img/mi.png" alt="" height="200" width="200">
-            <p>MI Jersey</p>
-        </div>
-         <div class="product-box">
-            <img src="img/rr o.png" alt="" height="200" width="200">
-            <p>RR Jersey</p>
-        </div>
-
-
-         <div class="product-box">
-            <img src="img/kkr.png" alt="" height="200" width="200">
-            <p>KKR Jersey</p>
-        </div>
-
-         <div class="product-box">
-            <img src="img/srh.png" alt="" height="200" width="200">
-            <p>SRH Jersey</p>
-        </div>
-
-         <div class="product-box">
-            <img src="img/gt.png" alt="" height="200" width="200">
-            <p>GT Jersey</p>
-        </div>
-         <div class="product-box">
-            <img src="img/black.png" alt="" height="200" width="200">
-            <p>Black shirt</p>
-        </div>
-
-
-         <div class="product-box">
-            <img src="img/green.png" alt="" height="200" width="200">
-            <p>Green shirt</p>
-        </div>
-
-         <div class="product-box">
-            <img src="img/black-t-shirt-with-green-RR-62-print_200x.png" alt="" height="200" width="200">
-            <p>Black T-shirt</p>
-        </div>
-
-         <div class="product-box">
-            <img src="img/grey 2.png" alt="" height="200" width="150">
-            <p>Light Grey shirt</p>
-        </div>
-        </div>
-
-
-
-
-
-
+        <!-- Products are now loaded from the Supabase database by collectin.js -->
+        <div class="product-container"></div>
 
     </div>
 
-
-
-
-
-
-
-
-
-
-
-
-
 </div>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 <div class="footer">
@@ -231,6 +81,9 @@
     
 </div>
 
+    <!-- Supabase library, then our connection, then the page script (order matters) -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+    <script src="supabase-config.js"></script>
     <script src="collectin.js"></script>
 </body>
 </html>
