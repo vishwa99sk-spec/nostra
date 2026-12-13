@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nostra</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="auth.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="icon" href="./img/logo nostra.png">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://kit.fontawesome.com/847fc91a5b.js" crossorigin="anonymous"></script>
+</head>
+<body>
+
+    <!-- navbar -->
+    <nav class="navbar">
+        <h1 class="head">Nostra</h1>
+
+        <div class="navbar-links">
+            <p><a href="index.html">Home</a></p>
+            <p><a href="collection.html">Collections</a></p>
+            <p><a href="about.html">About</a></p>
+            <p><a href="contact.html">Contact</a></p>
+        </div>
+
+        <div class="navbar-menu-toggle" onclick="showmenu()">
+            <i class="fa-solid fa-bars"></i>
+        </div>
+    </nav>
+
+    <!--sidenavbar-->
+    <div class="side-navbar">
+        <p style="text-align: end; margin-bottom: 20px; color: white;" onclick="closemenu()"><i class="fa-solid fa-xmark"></i></p>
+
+        <div class="side-navbar-links">
+            <p class="link-nav"><a href="index.html">Home</a></p>
+            <p class="link-nav"><a href="collection.html">Collections</a></p>
+            <p class="link-nav"><a href="about.html">About</a></p>
+            <p class="link-nav"><a href="contact.html">Contact</a></p>
+        </div>
+    </div>
+
+    <div class="auth-wrap">
+        <div class="auth-card">
+            <h1>Login</h1>
+            <form id="login-form">
+                <label for="email">Email</label>
+                <input type="email" id="email" required autocomplete="email">
+
+                <label for="password">Password</label>
+                <input type="password" id="password" required autocomplete="current-password">
+
+                <button type="submit" id="login-btn">Login</button>
+            </form>
+            <p class="auth-status" id="status"></p>
+            <p class="auth-switch">New to Nostra? <a href="signup.html">Create an account</a></p>
+        </div>
+    </div>
+
+    <div class="footer">
+        <div class="footer-container">
+            <h1>Nostra</h1>
+            <p>Lorem ipsum dolor, sit amet consectetur adipisicing elit.</p>
+            <div class="icon-container">
+                <i style="color: white;" class="fa-brands fa-instagram"></i>
+                <i style="color: white;" class="fa-brands fa-twitter"></i>
+                <i style="color: white;" class="fa-brands fa-facebook"></i>
+            </div>
+            <p>@2026 Nostra.com</p>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+    <script src="supabase-config.js"></script>
+    <script src="auth.js"></script>
+    <script>
+        var sidenavbar = document.querySelector(".side-navbar")
+        function showmenu() { sidenavbar.style.left = "0" }
+        function closemenu() { sidenavbar.style.left = "-50%" }
+
+
+        var form = document.getElementById("login-form")
+        var statusMsg = document.getElementById("status")
+        var button = document.getElementById("login-btn")
+
+        // If you're already logged in, go straight to the home page
+        db.auth.getSession().then(function (result) {
+            if (result.data.session) window.location.href = "index.html"
+        })
+
+        form.addEventListener("submit", async function (e) {
+            e.preventDefault()
+            var email = document.getElementById("email").value.trim()
+            var password = document.getElementById("password").value
+
+            button.disabled = true
+            statusMsg.style.color = "white"
+            statusMsg.textContent = "Logging in..."
+
+            var result = await db.auth.signInWithPassword({ email: email, password: password })
+            button.disabled = false
+
+            if (result.error) {
+                statusMsg.style.color = "#ff8a8a"
+                statusMsg.textContent = result.error.message
+                return
+            }
+            window.location.href = "index.html"
+        })
+    </script>
+</body>
+</html>

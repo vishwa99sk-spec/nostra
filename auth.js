@@ -1,0 +1,60 @@
+// Shared login logic. Adds a Login / Logout link to the navbar on every page.
+// It loads the Supabase library and config itself if the page hasn't already.
+(function () {
+    function loadScript(src) {
+        return new Promise(function (resolve, reject) {
+            var s = document.createElement("script")
+            s.src = src
+            s.onload = resolve
+            s.onerror = reject
+            document.head.appendChild(s)
+        })
+    }
+
+    function addNavItem(containerSelector, itemClass, user) {
+        var box = document.querySelector(containerSelector)
+        if (!box) return
+
+        var p = document.createElement("p")
+        if (itemClass) p.className = itemClass
+
+        var a = document.createElement("a")
+        if (user) {
+            a.href = "#"
+            a.textContent = "Logout"
+            a.title = user.email || ""
+            a.addEventListener("click", async function (e) {
+                e.preventDefault()
+                await db.auth.signOut()
+                window.location.href = "index.html"
+            })
+        } else {
+            a.href = "login.html"
+            a.textContent = "Login"
+        }
+
+        p.appendChild(a)
+        box.appendChild(p)
+    }
+
+    async function start() {
+        try {
+            if (!window.supabase) {
+                await loadScript("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js")
+            }
+            if (typeof db === "undefined") {
+                await loadScript("supabase-config.js")
+            }
+
+            var result = await db.auth.getSession()
+            var user = result.data.session ? result.data.session.user : null
+
+            addNavItem(".navbar-links", "", user)
+            addNavItem(".side-navbar-links", "link-nav", user)
+        } catch (err) {
+            console.error("Could not start login:", err)
+        }
+    }
+
+    start()
+})()

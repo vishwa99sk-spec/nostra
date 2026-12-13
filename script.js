@@ -1,3 +1,8 @@
+// Adds the Login / Logout link to the navbar on every page that uses this file
+var authScript = document.createElement("script")
+authScript.src = "auth.js"
+document.body.appendChild(authScript)
+
 var sidenavbar = document.querySelector(".side-navbar")
 
 function showmenu(){
@@ -15,13 +20,19 @@ for(var i = 0; i < btn.length; i++){
     })
 }
 
+// These buttons only exist on the home page, so check before using them
 var firstbtn = document.querySelector(".header-btn")
 
-firstbtn.addEventListener("click",function(){
-    alert("Congratulations your order is placed !!")
-})
+if (firstbtn) {
+    firstbtn.addEventListener("click",function(){
+        alert("Congratulations your order is placed !!")
+    })
+}
+
 var firstsub = document.querySelector(".sub1")
 
-firstsub.addEventListener("click",function(){
-    alert("Congratulations your subscription confirmed !!")
-})  
+if (firstsub) {
+    firstsub.addEventListener("click",function(){
+        alert("Congratulations your subscription confirmed !!")
+    })
+}
