@@ -16,7 +16,7 @@ var btn = document.querySelectorAll(".btnshop")
 
 for(var i = 0; i < btn.length; i++){
     btn[i].addEventListener("click", function(){
-        alert("Congratulations your order is placed!!")
+        window.location.href = "collection.html"
     })
 }
 
@@ -25,7 +25,7 @@ var firstbtn = document.querySelector(".header-btn")
 
 if (firstbtn) {
     firstbtn.addEventListener("click",function(){
-        alert("Congratulations your order is placed !!")
+        window.location.href = "collection.html"
     })
 }
 

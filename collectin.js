@@ -37,6 +37,16 @@ async function loadProducts() {
         box.appendChild(img)
         box.appendChild(name)
         box.appendChild(price)
+
+        var addBtn = document.createElement("button")
+        addBtn.className = "add-cart-btn"
+        addBtn.textContent = "Add to cart"
+        addBtn.addEventListener("click", function () {
+            addToCart(product)
+            addBtn.textContent = "Added \u2713"
+            setTimeout(function () { addBtn.textContent = "Add to cart" }, 1000)
+        })
+        box.appendChild(addBtn)
         container.appendChild(box)
     })
 }

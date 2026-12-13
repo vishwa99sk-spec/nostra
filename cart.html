@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nostra</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="auth.css">
+    <link rel="stylesheet" href="cart.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="icon" href="./img/logo nostra.png">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://kit.fontawesome.com/847fc91a5b.js" crossorigin="anonymous"></script>
+</head>
+<body>
+
+    <!-- navbar -->
+    <nav class="navbar">
+        <h1 class="head">Nostra</h1>
+
+        <div class="navbar-links">
+            <p><a href="index.html">Home</a></p>
+            <p><a href="collection.html">Collections</a></p>
+            <p><a href="about.html">About</a></p>
+            <p><a href="contact.html">Contact</a></p>
+        </div>
+
+        <div class="navbar-menu-toggle" onclick="showmenu()">
+            <i class="fa-solid fa-bars"></i>
+        </div>
+    </nav>
+
+    <!--sidenavbar-->
+    <div class="side-navbar">
+        <p style="text-align: end; margin-bottom: 20px; color: white;" onclick="closemenu()"><i class="fa-solid fa-xmark"></i></p>
+
+        <div class="side-navbar-links">
+            <p class="link-nav"><a href="index.html">Home</a></p>
+            <p class="link-nav"><a href="collection.html">Collections</a></p>
+            <p class="link-nav"><a href="about.html">About</a></p>
+            <p class="link-nav"><a href="contact.html">Contact</a></p>
+        </div>
+    </div>
+
+    <div class="cart-wrap">
+        <h1>Your Cart</h1>
+        <div id="cart-items"></div>
+        <div class="cart-summary" id="cart-summary"></div>
+    </div>
+
+    <div class="footer">
+        <div class="footer-container">
+            <h1>Nostra</h1>
+            <p>Lorem ipsum dolor, sit amet consectetur adipisicing elit.</p>
+            <div class="icon-container">
+                <i style="color: white;" class="fa-brands fa-instagram"></i>
+                <i style="color: white;" class="fa-brands fa-twitter"></i>
+                <i style="color: white;" class="fa-brands fa-facebook"></i>
+            </div>
+            <p>@2026 Nostra.com</p>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+    <script src="supabase-config.js"></script>
+    <script src="auth.js"></script>
+    <script src="cart.js"></script>
+    <script>
+        var sidenavbar = document.querySelector(".side-navbar")
+        function showmenu() { sidenavbar.style.left = "0" }
+        function closemenu() { sidenavbar.style.left = "-50%" }
+
+        function money(n) { return "\u20B9" + Number(n).toFixed(2) }
+
+        function render() {
+            var items = getCart()
+            var list = document.getElementById("cart-items")
+            var summary = document.getElementById("cart-summary")
+            list.textContent = ""
+            summary.textContent = ""
+
+            if (items.length === 0) {
+                var empty = document.createElement("p")
+                empty.textContent = "Your cart is empty. "
+                var link = document.createElement("a")
+                link.href = "collection.html"
+                link.textContent = "Browse the collection"
+                empty.appendChild(link)
+                list.appendChild(empty)
+                return
+            }
+
+            items.forEach(function (item) {
+                var row = document.createElement("div")
+                row.className = "cart-row"
+
+                var img = document.createElement("img")
+                img.src = item.image_url
+                img.alt = item.name
+
+                var name = document.createElement("p")
+                name.className = "cart-name"
+                name.textContent = item.name
+
+                var price = document.createElement("p")
+                price.textContent = money(item.price)
+
+                var qty = document.createElement("div")
+                qty.className = "qty-controls"
+                var minus = document.createElement("button")
+                minus.textContent = "\u2212"
+                minus.addEventListener("click", function () { setQuantity(item.id, item.quantity - 1); render() })
+                var count = document.createElement("span")
+                count.textContent = item.quantity
+                var plus = document.createElement("button")
+                plus.textContent = "+"
+                plus.addEventListener("click", function () { setQuantity(item.id, item.quantity + 1); render() })
+                qty.appendChild(minus)
+                qty.appendChild(count)
+                qty.appendChild(plus)
+
+                var lineTotal = document.createElement("p")
+                lineTotal.textContent = money(item.price * item.quantity)
+
+                var remove = document.createElement("button")
+                remove.className = "cart-remove"
+                remove.textContent = "Remove"
+                remove.addEventListener("click", function () { removeFromCart(item.id); render() })
+
+                row.appendChild(img)
+                row.appendChild(name)
+                row.appendChild(price)
+                row.appendChild(qty)
+                row.appendChild(lineTotal)
+                row.appendChild(remove)
+                list.appendChild(row)
+            })
+
+            var total = document.createElement("p")
+            total.className = "cart-total"
+            total.textContent = "Total: " + money(cartTotal())
+
+            var checkout = document.createElement("button")
+            checkout.className = "primary-btn"
+            checkout.textContent = "Checkout"
+            checkout.addEventListener("click", async function () {
+                var result = await db.auth.getSession()
+                window.location.href = result.data.session ? "checkout.html" : "login.html?next=checkout.html"
+            })
+
+            summary.appendChild(total)
+            summary.appendChild(checkout)
+        }
+
+        render()
+    </script>
+</body>
+</html>

@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nostra</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="auth.css">
+    <link rel="stylesheet" href="cart.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="icon" href="./img/logo nostra.png">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://kit.fontawesome.com/847fc91a5b.js" crossorigin="anonymous"></script>
+</head>
+<body>
+
+    <!-- navbar -->
+    <nav class="navbar">
+        <h1 class="head">Nostra</h1>
+
+        <div class="navbar-links">
+            <p><a href="index.html">Home</a></p>
+            <p><a href="collection.html">Collections</a></p>
+            <p><a href="about.html">About</a></p>
+            <p><a href="contact.html">Contact</a></p>
+        </div>
+
+        <div class="navbar-menu-toggle" onclick="showmenu()">
+            <i class="fa-solid fa-bars"></i>
+        </div>
+    </nav>
+
+    <!--sidenavbar-->
+    <div class="side-navbar">
+        <p style="text-align: end; margin-bottom: 20px; color: white;" onclick="closemenu()"><i class="fa-solid fa-xmark"></i></p>
+
+        <div class="side-navbar-links">
+            <p class="link-nav"><a href="index.html">Home</a></p>
+            <p class="link-nav"><a href="collection.html">Collections</a></p>
+            <p class="link-nav"><a href="about.html">About</a></p>
+            <p class="link-nav"><a href="contact.html">Contact</a></p>
+        </div>
+    </div>
+
+    <div class="cart-wrap">
+        <h1>Checkout</h1>
+        <div id="order-summary"></div>
+
+        <div id="checkout-form" class="checkout-form" style="display:none">
+            <label for="name">Full name</label>
+            <input type="text" id="name" maxlength="100">
+
+            <label for="phone">Phone number</label>
+            <input type="tel" id="phone" maxlength="20">
+
+            <label for="address">Delivery address</label>
+            <textarea id="address" rows="4" maxlength="500"></textarea>
+
+            <button type="button" class="primary-btn" id="place-order">Place order</button>
+        </div>
+
+        <p class="checkout-status" id="status"></p>
+    </div>
+
+    <div class="footer">
+        <div class="footer-container">
+            <h1>Nostra</h1>
+            <p>Lorem ipsum dolor, sit amet consectetur adipisicing elit.</p>
+            <div class="icon-container">
+                <i style="color: white;" class="fa-brands fa-instagram"></i>
+                <i style="color: white;" class="fa-brands fa-twitter"></i>
+                <i style="color: white;" class="fa-brands fa-facebook"></i>
+            </div>
+            <p>@2026 Nostra.com</p>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+    <script src="supabase-config.js"></script>
+    <script src="auth.js"></script>
+    <script src="cart.js"></script>
+    <script>
+        var sidenavbar = document.querySelector(".side-navbar")
+        function showmenu() { sidenavbar.style.left = "0" }
+        function closemenu() { sidenavbar.style.left = "-50%" }
+
+        function money(n) { return "\u20B9" + Number(n).toFixed(2) }
+
+        var summaryBox = document.getElementById("order-summary")
+        var formBox = document.getElementById("checkout-form")
+        var statusMsg = document.getElementById("status")
+        var placeBtn = document.getElementById("place-order")
+
+        async function start() {
+            // Must be logged in to check out
+            var session = await db.auth.getSession()
+            if (!session.data.session) {
+                window.location.href = "login.html?next=checkout.html"
+                return
+            }
+
+            var items = getCart()
+            if (items.length === 0) {
+                summaryBox.textContent = ""
+                var p = document.createElement("p")
+                p.textContent = "Your cart is empty. "
+                var a = document.createElement("a")
+                a.href = "collection.html"
+                a.textContent = "Browse the collection"
+                p.appendChild(a)
+                summaryBox.appendChild(p)
+                return
+            }
+
+            items.forEach(function (item) {
+                var row = document.createElement("div")
+                row.className = "cart-row"
+                var name = document.createElement("p")
+                name.className = "cart-name"
+                name.textContent = item.name + " \u00D7 " + item.quantity
+                var line = document.createElement("p")
+                line.textContent = money(item.price * item.quantity)
+                row.appendChild(name)
+                row.appendChild(line)
+                summaryBox.appendChild(row)
+            })
+            var total = document.createElement("p")
+            total.className = "cart-total"
+            total.style.marginTop = "16px"
+            total.textContent = "Total: " + money(cartTotal())
+            summaryBox.appendChild(total)
+
+            formBox.style.display = "block"
+        }
+
+        placeBtn.addEventListener("click", async function () {
+            var name = document.getElementById("name").value.trim()
+            var phone = document.getElementById("phone").value.trim()
+            var address = document.getElementById("address").value.trim()
+
+            if (!name || !phone || !address) {
+                statusMsg.style.color = "#c0392b"
+                statusMsg.textContent = "Please fill in your name, phone and address."
+                return
+            }
+
+            placeBtn.disabled = true
+            statusMsg.style.color = "inherit"
+            statusMsg.textContent = "Placing your order..."
+
+            var items = getCart().map(function (item) {
+                return { product_id: item.id, quantity: item.quantity }
+            })
+
+            var result = await db.rpc("place_order", {
+                p_items: items,
+                p_name: name,
+                p_phone: phone,
+                p_address: address
+            })
+
+            if (result.error) {
+                console.error(result.error)
+                placeBtn.disabled = false
+                statusMsg.style.color = "#c0392b"
+                statusMsg.textContent = "Could not place the order: " + result.error.message
+                return
+            }
+
+            clearCart()
+            summaryBox.textContent = ""
+            formBox.style.display = "none"
+            statusMsg.style.color = "green"
+            statusMsg.textContent = "Order #" + result.data + " placed! We will contact you about payment and delivery."
+        })
+
+        start()
+    </script>
+</body>
+</html>

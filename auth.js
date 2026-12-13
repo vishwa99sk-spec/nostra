@@ -1,4 +1,4 @@
-// Shared login logic. Adds a Login / Logout link to the navbar on every page.
+// Shared logic. Adds "Cart (n)" and Login / Logout links to the navbar on every page.
 // It loads the Supabase library and config itself if the page hasn't already.
 (function () {
     function loadScript(src) {
@@ -11,7 +11,38 @@
         })
     }
 
-    function addNavItem(containerSelector, itemClass, user) {
+    function cartCount() {
+        try {
+            var cart = JSON.parse(localStorage.getItem("nostra_cart"))
+            if (!Array.isArray(cart)) return 0
+            return cart.reduce(function (n, item) { return n + item.quantity }, 0)
+        } catch (e) {
+            return 0
+        }
+    }
+
+    // Other scripts call this after the cart changes
+    window.updateCartCount = function () {
+        var links = document.querySelectorAll(".cart-link")
+        for (var i = 0; i < links.length; i++) {
+            links[i].textContent = "Cart (" + cartCount() + ")"
+        }
+    }
+
+    function addCartItem(containerSelector, itemClass) {
+        var box = document.querySelector(containerSelector)
+        if (!box) return
+        var p = document.createElement("p")
+        if (itemClass) p.className = itemClass
+        var a = document.createElement("a")
+        a.href = "cart.html"
+        a.className = "cart-link"
+        a.textContent = "Cart (" + cartCount() + ")"
+        p.appendChild(a)
+        box.appendChild(p)
+    }
+
+    function addLoginItem(containerSelector, itemClass, user) {
         var box = document.querySelector(containerSelector)
         if (!box) return
 
@@ -38,6 +69,10 @@
     }
 
     async function start() {
+        // Cart link first, so it shows even if login can't load
+        addCartItem(".navbar-links", "")
+        addCartItem(".side-navbar-links", "link-nav")
+
         try {
             if (!window.supabase) {
                 await loadScript("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js")
@@ -49,8 +84,8 @@
             var result = await db.auth.getSession()
             var user = result.data.session ? result.data.session.user : null
 
-            addNavItem(".navbar-links", "", user)
-            addNavItem(".side-navbar-links", "link-nav", user)
+            addLoginItem(".navbar-links", "", user)
+            addLoginItem(".side-navbar-links", "link-nav", user)
         } catch (err) {
             console.error("Could not start login:", err)
         }

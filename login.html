@@ -83,13 +83,17 @@
         function closemenu() { sidenavbar.style.left = "-50%" }
 
 
+        // Where to go after login (e.g. login.html?next=checkout.html). Only plain page names are allowed.
+        var nextParam = new URLSearchParams(window.location.search).get("next")
+        var nextPage = /^[a-z0-9_-]+\.html$/i.test(nextParam || "") ? nextParam : "index.html"
+
         var form = document.getElementById("login-form")
         var statusMsg = document.getElementById("status")
         var button = document.getElementById("login-btn")
 
         // If you're already logged in, go straight to the home page
         db.auth.getSession().then(function (result) {
-            if (result.data.session) window.location.href = "index.html"
+            if (result.data.session) window.location.href = nextPage
         })
 
         form.addEventListener("submit", async function (e) {
@@ -109,14 +113,14 @@
                 statusMsg.textContent = result.error.message
                 return
             }
-            window.location.href = "index.html"
+            window.location.href = nextPage
         })
 
         // Continue with Google
         document.getElementById("google-btn").addEventListener("click", async function () {
             var result = await db.auth.signInWithOAuth({
                 provider: "google",
-                options: { redirectTo: new URL("index.html", window.location.href).href }
+                options: { redirectTo: new URL(nextPage, window.location.href).href }
             })
             if (result.error) {
                 statusMsg.style.color = "#ff8a8a"

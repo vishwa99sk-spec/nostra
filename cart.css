@@ -1,0 +1,125 @@
+.add-cart-btn {
+    display: block;
+    margin: 0 0 20px 50px;
+    padding: 8px 16px;
+    background-color: #1D232C;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.cart-wrap {
+    max-width: 900px;
+    margin: 30px auto;
+    padding: 0 20px;
+}
+
+.cart-wrap h1 {
+    margin-bottom: 20px;
+}
+
+.cart-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 12px 0;
+    border-bottom: 1px solid #ddd;
+    flex-wrap: wrap;
+}
+
+.cart-row img {
+    width: 80px;
+    height: 80px;
+    object-fit: contain;
+}
+
+.cart-row p {
+    margin: 0;
+}
+
+.cart-row .cart-name {
+    flex: 1;
+    min-width: 120px;
+}
+
+.qty-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.qty-controls button {
+    width: 32px;
+    height: 32px;
+    border: none;
+    border-radius: 6px;
+    background-color: #1D232C;
+    color: white;
+    cursor: pointer;
+    font-size: 18px;
+}
+
+.cart-remove {
+    background: none;
+    border: none;
+    color: #c0392b;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.cart-summary {
+    margin-top: 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.cart-summary .cart-total {
+    font-size: 22px;
+    font-weight: 600;
+    margin: 0;
+}
+
+.primary-btn {
+    padding: 12px 24px;
+    background-color: #2069d6;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+.primary-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.checkout-form label {
+    display: block;
+    margin: 12px 0 6px 0;
+    font-size: 14px;
+}
+
+.checkout-form input,
+.checkout-form textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    font-size: 16px;
+    box-sizing: border-box;
+    font-family: inherit;
+}
+
+.checkout-form .primary-btn {
+    margin-top: 20px;
+}
+
+.checkout-status {
+    margin-top: 16px;
+    min-height: 20px;
+}
