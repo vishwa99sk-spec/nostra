@@ -54,6 +54,8 @@
 
                 <button type="submit" id="login-btn">Login</button>
             </form>
+            <p class="auth-or">or</p>
+            <button type="button" id="google-btn" class="google-btn">Continue with Google</button>
             <p class="auth-status" id="status"></p>
             <p class="auth-switch">New to Nostra? <a href="signup.html">Create an account</a></p>
         </div>
@@ -108,6 +110,18 @@
                 return
             }
             window.location.href = "index.html"
+        })
+
+        // Continue with Google
+        document.getElementById("google-btn").addEventListener("click", async function () {
+            var result = await db.auth.signInWithOAuth({
+                provider: "google",
+                options: { redirectTo: new URL("index.html", window.location.href).href }
+            })
+            if (result.error) {
+                statusMsg.style.color = "#ff8a8a"
+                statusMsg.textContent = result.error.message
+            }
         })
     </script>
 </body>

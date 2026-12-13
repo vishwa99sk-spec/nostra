@@ -63,3 +63,16 @@
 .auth-card a {
     color: #7db3ff;
 }
+
+.auth-or {
+    text-align: center;
+    margin: 16px 0 12px 0;
+    color: #aaa;
+    font-size: 14px;
+}
+
+.auth-card .google-btn {
+    background-color: white;
+    color: #1D232C;
+    font-weight: 500;
+}

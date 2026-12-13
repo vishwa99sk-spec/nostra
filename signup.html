@@ -57,6 +57,8 @@
 
                 <button type="submit" id="signup-btn">Sign up</button>
             </form>
+            <p class="auth-or">or</p>
+            <button type="button" id="google-btn" class="google-btn">Continue with Google</button>
             <p class="auth-status" id="status"></p>
             <p class="auth-switch">Already have an account? <a href="login.html">Login</a></p>
         </div>
@@ -127,6 +129,18 @@
                 // Email confirmation is ON: user must click the link in their email
                 statusMsg.style.color = "#7dff9b"
                 statusMsg.textContent = "Account created! Check your email and click the confirmation link, then login."
+            }
+        })
+
+        // Continue with Google
+        document.getElementById("google-btn").addEventListener("click", async function () {
+            var result = await db.auth.signInWithOAuth({
+                provider: "google",
+                options: { redirectTo: new URL("index.html", window.location.href).href }
+            })
+            if (result.error) {
+                statusMsg.style.color = "#ff8a8a"
+                statusMsg.textContent = result.error.message
             }
         })
     </script>
