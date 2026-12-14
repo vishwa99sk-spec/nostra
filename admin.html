@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nostra</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="auth.css">
+    <link rel="stylesheet" href="cart.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="icon" href="./img/logo nostra.png">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://kit.fontawesome.com/847fc91a5b.js" crossorigin="anonymous"></script>
+    <style>
+        .admin-wrap { max-width: 1100px; margin: 30px auto; padding: 0 20px; }
+        .admin-wrap h1 { margin-bottom: 20px; }
+        .admin-tabs { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+        .admin-tabs button { padding: 10px 20px; border: none; border-radius: 10px; background: #e3e6ea; cursor: pointer; font-size: 15px; }
+        .admin-tabs button.active { background: #1D232C; color: white; }
+        .admin-panel { display: none; }
+        .admin-panel.active { display: block; }
+        .scroll-x { overflow-x: auto; }
+        .admin-table { border-collapse: collapse; width: 100%; min-width: 800px; }
+        .admin-table th, .admin-table td { padding: 8px; border-bottom: 1px solid #ddd; text-align: left; }
+        .admin-table input[type=text], .admin-table input[type=number] { width: 100%; padding: 6px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; }
+        .admin-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 24px; }
+        .admin-form input { padding: 10px; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box; }
+        .small-btn { padding: 6px 14px; border: none; border-radius: 8px; background: #2069d6; color: white; cursor: pointer; }
+        .admin-card { border: 1px solid #ddd; border-radius: 14px; padding: 16px; margin-bottom: 16px; }
+        .admin-card p { margin: 4px 0; }
+        .admin-row { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+        .admin-msg { min-height: 22px; margin-bottom: 14px; }
+        .admin-filter { margin-bottom: 16px; }
+    </style>
+</head>
+<body>
+
+    <!-- navbar -->
+    <nav class="navbar">
+        <h1 class="head">Nostra</h1>
+
+        <div class="navbar-links">
+            <p><a href="index.html">Home</a></p>
+            <p><a href="collection.html">Collections</a></p>
+            <p><a href="about.html">About</a></p>
+            <p><a href="contact.html">Contact</a></p>
+        </div>
+
+        <div class="navbar-menu-toggle" onclick="showmenu()">
+            <i class="fa-solid fa-bars"></i>
+        </div>
+    </nav>
+
+    <!--sidenavbar-->
+    <div class="side-navbar">
+        <p style="text-align: end; margin-bottom: 20px; color: white;" onclick="closemenu()"><i class="fa-solid fa-xmark"></i></p>
+
+        <div class="side-navbar-links">
+            <p class="link-nav"><a href="index.html">Home</a></p>
+            <p class="link-nav"><a href="collection.html">Collections</a></p>
+            <p class="link-nav"><a href="about.html">About</a></p>
+            <p class="link-nav"><a href="contact.html">Contact</a></p>
+        </div>
+    </div>
+
+    <div class="admin-wrap">
+        <h1>Admin</h1>
+        <p class="admin-msg" id="msg">Checking access...</p>
+
+        <div id="admin-area" style="display:none">
+            <div class="admin-tabs">
+                <button data-tab="products" class="active">Products</button>
+                <button data-tab="orders">Orders</button>
+                <button data-tab="messages">Messages</button>
+            </div>
+
+            <div id="panel-products" class="admin-panel active">
+                <h3>Add a product</h3>
+                <div class="admin-form">
+                    <input type="text" id="new-name" placeholder="Name">
+                    <input type="number" id="new-price" placeholder="Price (INR)" min="0" step="0.01">
+                    <input type="number" id="new-stock" placeholder="Stock" min="0" step="1">
+                    <input type="text" id="new-image" placeholder="Image path (e.g. img/black.png)">
+                    <input type="text" id="new-category" placeholder="Category (shirt / jersey)">
+                    <button class="small-btn" id="add-product">Add product</button>
+                </div>
+                <div class="scroll-x"><table class="admin-table" id="products-table"></table></div>
+            </div>
+
+            <div id="panel-orders" class="admin-panel">
+                <div class="admin-filter">
+                    <label>Show: </label>
+                    <select id="order-filter">
+                        <option value="all">All orders</option>
+                        <option value="pending">Awaiting payment</option>
+                        <option value="paid">Paid</option>
+                        <option value="shipped">Shipped</option>
+                        <option value="delivered">Delivered</option>
+                        <option value="cancelled">Cancelled</option>
+                    </select>
+                </div>
+                <div id="orders-list"></div>
+            </div>
+
+            <div id="panel-messages" class="admin-panel">
+                <div id="messages-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <div class="footer-container">
+            <h1>Nostra</h1>
+            <p>Lorem ipsum dolor, sit amet consectetur adipisicing elit.</p>
+            <div class="icon-container">
+                <i style="color: white;" class="fa-brands fa-instagram"></i>
+                <i style="color: white;" class="fa-brands fa-twitter"></i>
+                <i style="color: white;" class="fa-brands fa-facebook"></i>
+            </div>
+            <p>@2026 Nostra.com</p>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+    <script src="supabase-config.js"></script>
+    <script src="auth.js"></script>
+    <script src="cart.js"></script>
+    <script>
+        var sidenavbar = document.querySelector(".side-navbar")
+        function showmenu() { sidenavbar.style.left = "0" }
+        function closemenu() { sidenavbar.style.left = "-50%" }
+
+        var msg = document.getElementById("msg")
+
+        function show(text, ok) {
+            msg.style.color = ok ? "green" : "#c0392b"
+            msg.textContent = text
+        }
+
+        function el(tag, text, className) {
+            var node = document.createElement(tag)
+            if (text !== undefined && text !== null) node.textContent = text
+            if (className) node.className = className
+            return node
+        }
+
+        function money(n) { return "\u20B9" + Number(n).toFixed(2) }
+        function when(d) { return new Date(d).toLocaleString("en-IN", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) }
+
+        // ---------- tabs ----------
+        var tabButtons = document.querySelectorAll(".admin-tabs button")
+        tabButtons.forEach(function (button) {
+            button.addEventListener("click", function () {
+                tabButtons.forEach(function (b) { b.classList.remove("active") })
+                document.querySelectorAll(".admin-panel").forEach(function (p) { p.classList.remove("active") })
+                button.classList.add("active")
+                document.getElementById("panel-" + button.dataset.tab).classList.add("active")
+                msg.textContent = ""
+                if (button.dataset.tab === "products") loadProducts()
+                if (button.dataset.tab === "orders") loadOrders()
+                if (button.dataset.tab === "messages") loadMessages()
+            })
+        })
+
+        // ---------- products ----------
+        async function loadProducts() {
+            var result = await db.from("products").select("*").order("id")
+            if (result.error) { show("Could not load products: " + result.error.message, false); return }
+
+            var table = document.getElementById("products-table")
+            table.textContent = ""
+            var headRow = el("tr")
+            ;["ID", "Name", "Price", "Stock", "Image path", "Category", "Visible", ""].forEach(function (h) { headRow.appendChild(el("th", h)) })
+            table.appendChild(headRow)
+
+            result.data.forEach(function (p) {
+                var row = el("tr")
+                function cell(node) { var td = el("td"); td.appendChild(node); row.appendChild(td) }
+
+                var name = el("input"); name.type = "text"; name.value = p.name
+                var price = el("input"); price.type = "number"; price.min = "0"; price.step = "0.01"; price.value = p.price
+                var stock = el("input"); stock.type = "number"; stock.min = "0"; stock.step = "1"; stock.value = p.stock
+                var image = el("input"); image.type = "text"; image.value = p.image_url || ""
+                var category = el("input"); category.type = "text"; category.value = p.category || ""
+                var active = el("input"); active.type = "checkbox"; active.checked = p.active
+                var save = el("button", "Save", "small-btn")
+
+                save.addEventListener("click", async function () {
+                    var newPrice = Number(price.value)
+                    var newStock = parseInt(stock.value, 10)
+                    if (!name.value.trim()) { show("Name cannot be empty.", false); return }
+                    if (isNaN(newPrice) || newPrice < 0) { show("Enter a valid price.", false); return }
+                    if (isNaN(newStock) || newStock < 0) { show("Enter a valid stock number.", false); return }
+
+                    var res = await db.from("products").update({
+                        name: name.value.trim(),
+                        price: newPrice,
+                        stock: newStock,
+                        image_url: image.value.trim() || null,
+                        category: category.value.trim() || null,
+                        active: active.checked
+                    }).eq("id", p.id).select("id")
+
+                    if (res.error) { show("Could not save: " + res.error.message, false); return }
+                    if (!res.data || res.data.length === 0) { show("Not allowed (are you an admin?).", false); return }
+                    show("Saved " + name.value.trim() + ".", true)
+                })
+
+                cell(el("span", p.id))
+                cell(name); cell(price); cell(stock); cell(image); cell(category); cell(active); cell(save)
+                table.appendChild(row)
+            })
+        }
+
+        document.getElementById("add-product").addEventListener("click", async function () {
+            var name = document.getElementById("new-name").value.trim()
+            var price = Number(document.getElementById("new-price").value)
+            var stock = parseInt(document.getElementById("new-stock").value, 10)
+            var image = document.getElementById("new-image").value.trim()
+            var category = document.getElementById("new-category").value.trim()
+
+            if (!name) { show("Enter a product name.", false); return }
+            if (isNaN(price) || price < 0) { show("Enter a valid price.", false); return }
+            if (isNaN(stock) || stock < 0) { show("Enter a valid stock number.", false); return }
+
+            var res = await db.from("products").insert({
+                name: name, price: price, stock: stock,
+                image_url: image || null, category: category || null
+            })
+            if (res.error) { show("Could not add product: " + res.error.message, false); return }
+
+            show("Product added.", true)
+            document.getElementById("new-name").value = ""
+            document.getElementById("new-price").value = ""
+            document.getElementById("new-stock").value = ""
+            document.getElementById("new-image").value = ""
+            document.getElementById("new-category").value = ""
+            loadProducts()
+        })
+
+        // ---------- orders ----------
+        var STATUSES = ["pending", "paid", "shipped", "delivered", "cancelled"]
+        var STATUS_LABELS = { pending: "Awaiting payment", paid: "Paid", shipped: "Shipped", delivered: "Delivered", cancelled: "Cancelled" }
+
+        async function loadOrders() {
+            var list = document.getElementById("orders-list")
+            var filter = document.getElementById("order-filter").value
+
+            var query = db.from("orders")
+                .select("id, total, status, created_at, shipping_name, shipping_phone, shipping_address, razorpay_payment_id, order_items(product_name, quantity, unit_price)")
+                .order("created_at", { ascending: false })
+            if (filter !== "all") query = query.eq("status", filter)
+
+            var result = await query
+            if (result.error) { show("Could not load orders: " + result.error.message, false); return }
+
+            list.textContent = ""
+            if (result.data.length === 0) { list.appendChild(el("p", "No orders here.")); return }
+
+            result.data.forEach(function (order) {
+                var card = el("div", null, "admin-card")
+
+                var top = el("div", null, "admin-row")
+                top.appendChild(el("strong", "Order #" + order.id + " \u00B7 " + when(order.created_at)))
+                top.appendChild(el("strong", money(order.total)))
+                card.appendChild(top)
+
+                card.appendChild(el("p", "Customer: " + order.shipping_name + " \u00B7 " + order.shipping_phone))
+                card.appendChild(el("p", "Address: " + order.shipping_address))
+                if (order.razorpay_payment_id) card.appendChild(el("p", "Payment ID: " + order.razorpay_payment_id))
+
+                order.order_items.forEach(function (item) {
+                    card.appendChild(el("p", "\u2022 " + item.product_name + " \u00D7 " + item.quantity + " (" + money(item.unit_price) + " each)"))
+                })
+
+                var controls = el("div", null, "admin-row")
+                var select = el("select")
+                STATUSES.forEach(function (s) {
+                    var option = el("option", STATUS_LABELS[s])
+                    option.value = s
+                    if (s === order.status) option.selected = true
+                    select.appendChild(option)
+                })
+                var save = el("button", "Update status", "small-btn")
+                save.addEventListener("click", async function () {
+                    var res = await db.from("orders").update({ status: select.value }).eq("id", order.id).select("id")
+                    if (res.error) { show("Could not update: " + res.error.message, false); return }
+                    if (!res.data || res.data.length === 0) { show("Not allowed (are you an admin?).", false); return }
+                    show("Order #" + order.id + " is now " + STATUS_LABELS[select.value] + ".", true)
+                })
+                controls.appendChild(select)
+                controls.appendChild(save)
+                card.appendChild(controls)
+
+                list.appendChild(card)
+            })
+        }
+
+        document.getElementById("order-filter").addEventListener("change", loadOrders)
+
+        // ---------- messages ----------
+        async function loadMessages() {
+            var list = document.getElementById("messages-list")
+            var result = await db.from("contact_messages").select("*").order("created_at", { ascending: false })
+            if (result.error) { show("Could not load messages: " + result.error.message, false); return }
+
+            list.textContent = ""
+            if (result.data.length === 0) { list.appendChild(el("p", "No messages yet.")); return }
+
+            result.data.forEach(function (m) {
+                var card = el("div", null, "admin-card")
+                var top = el("div", null, "admin-row")
+                top.appendChild(el("strong", m.name + " (" + m.email + ")"))
+                top.appendChild(el("span", when(m.created_at)))
+                card.appendChild(top)
+                card.appendChild(el("p", m.message))
+                list.appendChild(card)
+            })
+        }
+
+        // ---------- start: must be logged in AND be an admin ----------
+        async function start() {
+            var session = await db.auth.getSession()
+            if (!session.data.session) {
+                window.location.href = "login.html?next=admin.html"
+                return
+            }
+
+            var check = await db.rpc("is_admin")
+            if (check.error || check.data !== true) {
+                show("You do not have access to this page.", false)
+                return
+            }
+
+            msg.textContent = ""
+            document.getElementById("admin-area").style.display = "block"
+            loadProducts()
+        }
+
+        start()
+    </script>
+</body>
+</html>
