@@ -42,12 +42,23 @@
         box.appendChild(p)
     }
 
-    function addLoginItem(containerSelector, itemClass, user) {
+    function addLoginItem(containerSelector, itemClass, user, isAdmin) {
         var box = document.querySelector(containerSelector)
         if (!box) return
 
         var p = document.createElement("p")
         if (itemClass) p.className = itemClass
+
+        if (isAdmin) {
+            // Only admins ever get this link (the page itself is also protected in the database)
+            var adminP = document.createElement("p")
+            if (itemClass) adminP.className = itemClass
+            var adminA = document.createElement("a")
+            adminA.href = "admin.html"
+            adminA.textContent = "Admin"
+            adminP.appendChild(adminA)
+            box.appendChild(adminP)
+        }
 
         if (user) {
             // Logged-in customers also get a "My Orders" link
@@ -95,8 +106,14 @@
             var result = await db.auth.getSession()
             var user = result.data.session ? result.data.session.user : null
 
-            addLoginItem(".navbar-links", "", user)
-            addLoginItem(".side-navbar-links", "link-nav", user)
+            var isAdmin = false
+            if (user) {
+                var check = await db.rpc("is_admin")
+                isAdmin = check.data === true
+            }
+
+            addLoginItem(".navbar-links", "", user, isAdmin)
+            addLoginItem(".side-navbar-links", "link-nav", user, isAdmin)
         } catch (err) {
             console.error("Could not start login:", err)
         }
