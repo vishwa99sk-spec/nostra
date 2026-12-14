@@ -57,7 +57,7 @@
             <label for="address">Delivery address</label>
             <textarea id="address" rows="4" maxlength="500"></textarea>
 
-            <button type="button" class="primary-btn" id="place-order">Place order</button>
+            <button type="button" class="primary-btn" id="place-order">Place order &amp; pay</button>
         </div>
 
         <p class="checkout-status" id="status"></p>
@@ -79,6 +79,7 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
     <script src="supabase-config.js"></script>
     <script src="auth.js"></script>
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
     <script src="cart.js"></script>
     <script>
         var sidenavbar = document.querySelector(".side-navbar")
@@ -134,20 +135,110 @@
             formBox.style.display = "block"
         }
 
+        var currentOrderId = null   // set once the order is saved, so retrying doesn't create a second order
+
+        // Calls a Supabase Edge Function and returns its data (or throws a readable error)
+        async function callFunction(name, body) {
+            var res = await db.functions.invoke(name, { body: body })
+            if (res.error) {
+                var message = "Something went wrong. Please try again."
+                try {
+                    var info = await res.error.context.json()
+                    if (info && info.error) message = info.error
+                } catch (e) {}
+                throw new Error(message)
+            }
+            return res.data
+        }
+
+        function showError(message) {
+            statusMsg.style.color = "#c0392b"
+            statusMsg.textContent = message
+        }
+
+        async function pay(orderId, name, phone) {
+            statusMsg.style.color = "inherit"
+            statusMsg.textContent = "Opening payment..."
+            placeBtn.disabled = true
+
+            var info
+            try {
+                info = await callFunction("create-payment", { order_id: orderId })
+            } catch (err) {
+                placeBtn.disabled = false
+                placeBtn.textContent = "Pay now"
+                showError(err.message)
+                return
+            }
+
+            var session = await db.auth.getSession()
+            var email = session.data.session ? session.data.session.user.email : ""
+
+            var checkout = new Razorpay({
+                key: info.key_id,
+                amount: info.amount,
+                currency: info.currency,
+                name: "Nostra",
+                description: "Order #" + orderId,
+                order_id: info.razorpay_order_id,
+                prefill: { name: name, email: email, contact: phone },
+                theme: { color: "#2069d6" },
+                handler: async function (response) {
+                    statusMsg.style.color = "inherit"
+                    statusMsg.textContent = "Confirming your payment..."
+                    try {
+                        await callFunction("verify-payment", {
+                            razorpay_order_id: response.razorpay_order_id,
+                            razorpay_payment_id: response.razorpay_payment_id,
+                            razorpay_signature: response.razorpay_signature
+                        })
+                    } catch (err) {
+                        showError("We received your payment but could not confirm it yet. Please contact us with order #" + orderId + ".")
+                        return
+                    }
+                    clearCart()
+                    summaryBox.textContent = ""
+                    formBox.style.display = "none"
+                    statusMsg.style.color = "green"
+                    statusMsg.textContent = "Payment successful! Order #" + orderId + " is confirmed."
+                },
+                modal: {
+                    ondismiss: function () {
+                        placeBtn.disabled = false
+                        placeBtn.textContent = "Pay now"
+                        showError("Payment not completed. Your order #" + orderId + " is saved. Click Pay now to try again.")
+                    }
+                }
+            })
+
+            checkout.on("payment.failed", function (response) {
+                placeBtn.disabled = false
+                placeBtn.textContent = "Pay now"
+                showError("Payment failed: " + response.error.description + ". You can try again.")
+            })
+
+            checkout.open()
+        }
+
         placeBtn.addEventListener("click", async function () {
             var name = document.getElementById("name").value.trim()
             var phone = document.getElementById("phone").value.trim()
             var address = document.getElementById("address").value.trim()
 
             if (!name || !phone || !address) {
-                statusMsg.style.color = "#c0392b"
-                statusMsg.textContent = "Please fill in your name, phone and address."
+                showError("Please fill in your name, phone and address.")
+                return
+            }
+
+            // Order already saved earlier (e.g. the payment popup was closed): just pay again
+            if (currentOrderId) {
+                pay(currentOrderId, name, phone)
                 return
             }
 
             placeBtn.disabled = true
             statusMsg.style.color = "inherit"
-            statusMsg.textContent = "Placing your order..."
+            statusMsg.textContent = "Saving your order..."
 
             var items = getCart().map(function (item) {
                 return { product_id: item.id, quantity: item.quantity }
@@ -163,16 +254,12 @@
             if (result.error) {
                 console.error(result.error)
                 placeBtn.disabled = false
-                statusMsg.style.color = "#c0392b"
-                statusMsg.textContent = "Could not place the order: " + result.error.message
+                showError("Could not place the order: " + result.error.message)
                 return
             }
 
-            clearCart()
-            summaryBox.textContent = ""
-            formBox.style.display = "none"
-            statusMsg.style.color = "green"
-            statusMsg.textContent = "Order #" + result.data + " placed! We will contact you about payment and delivery."
+            currentOrderId = result.data
+            pay(currentOrderId, name, phone)
         })
 
         start()
