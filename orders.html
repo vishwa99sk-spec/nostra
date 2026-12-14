@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nostra</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="auth.css">
+    <link rel="stylesheet" href="cart.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="icon" href="./img/logo nostra.png">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://kit.fontawesome.com/847fc91a5b.js" crossorigin="anonymous"></script>
+    <style>
+        .order-card { border: 1px solid #ddd; border-radius: 14px; padding: 18px; margin-bottom: 20px; }
+        .order-top { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+        .order-top p { margin: 0; }
+        .order-badge { padding: 3px 12px; border-radius: 20px; font-size: 13px; color: white; }
+        .badge-paid { background: #1e8e3e; }
+        .badge-pending { background: #d98a00; }
+        .badge-other { background: #5f6368; }
+        .order-line { display: flex; justify-content: space-between; margin: 0; padding: 4px 0; }
+        .order-total { text-align: right; font-weight: 600; margin: 12px 0 0 0; }
+    </style>
+</head>
+<body>
+
+    <!-- navbar -->
+    <nav class="navbar">
+        <h1 class="head">Nostra</h1>
+
+        <div class="navbar-links">
+            <p><a href="index.html">Home</a></p>
+            <p><a href="collection.html">Collections</a></p>
+            <p><a href="about.html">About</a></p>
+            <p><a href="contact.html">Contact</a></p>
+        </div>
+
+        <div class="navbar-menu-toggle" onclick="showmenu()">
+            <i class="fa-solid fa-bars"></i>
+        </div>
+    </nav>
+
+    <!--sidenavbar-->
+    <div class="side-navbar">
+        <p style="text-align: end; margin-bottom: 20px; color: white;" onclick="closemenu()"><i class="fa-solid fa-xmark"></i></p>
+
+        <div class="side-navbar-links">
+            <p class="link-nav"><a href="index.html">Home</a></p>
+            <p class="link-nav"><a href="collection.html">Collections</a></p>
+            <p class="link-nav"><a href="about.html">About</a></p>
+            <p class="link-nav"><a href="contact.html">Contact</a></p>
+        </div>
+    </div>
+
+    <div class="cart-wrap">
+        <h1>My Orders</h1>
+        <p id="status"></p>
+        <div id="orders-list"></div>
+    </div>
+
+    <div class="footer">
+        <div class="footer-container">
+            <h1>Nostra</h1>
+            <p>Lorem ipsum dolor, sit amet consectetur adipisicing elit.</p>
+            <div class="icon-container">
+                <i style="color: white;" class="fa-brands fa-instagram"></i>
+                <i style="color: white;" class="fa-brands fa-twitter"></i>
+                <i style="color: white;" class="fa-brands fa-facebook"></i>
+            </div>
+            <p>@2026 Nostra.com</p>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+    <script src="supabase-config.js"></script>
+    <script src="auth.js"></script>
+    <script src="cart.js"></script>
+    <script>
+        var sidenavbar = document.querySelector(".side-navbar")
+        function showmenu() { sidenavbar.style.left = "0" }
+        function closemenu() { sidenavbar.style.left = "-50%" }
+
+        function money(n) { return "\u20B9" + Number(n).toFixed(2) }
+
+        var statusMsg = document.getElementById("status")
+        var list = document.getElementById("orders-list")
+
+        function badge(status) {
+            var span = document.createElement("span")
+            span.className = "order-badge"
+            if (status === "paid") {
+                span.classList.add("badge-paid")
+                span.textContent = "Paid"
+            } else if (status === "pending") {
+                span.classList.add("badge-pending")
+                span.textContent = "Awaiting payment"
+            } else {
+                span.classList.add("badge-other")
+                span.textContent = status.charAt(0).toUpperCase() + status.slice(1)
+            }
+            return span
+        }
+
+        async function loadOrders() {
+            var session = await db.auth.getSession()
+            if (!session.data.session) {
+                window.location.href = "login.html?next=orders.html"
+                return
+            }
+
+            statusMsg.textContent = "Loading your orders..."
+
+            // RLS makes sure this only ever returns the logged-in customer's own orders
+            var result = await db
+                .from("orders")
+                .select("id, total, status, created_at, order_items(product_name, unit_price, quantity)")
+                .order("created_at", { ascending: false })
+
+            if (result.error) {
+                console.error(result.error)
+                statusMsg.textContent = "Could not load your orders. Please try again later."
+                return
+            }
+
+            if (result.data.length === 0) {
+                statusMsg.textContent = ""
+                var empty = document.createElement("p")
+                empty.textContent = "You have no orders yet. "
+                var link = document.createElement("a")
+                link.href = "collection.html"
+                link.textContent = "Browse the collection"
+                empty.appendChild(link)
+                list.appendChild(empty)
+                return
+            }
+
+            statusMsg.textContent = ""
+
+            result.data.forEach(function (order) {
+                var card = document.createElement("div")
+                card.className = "order-card"
+
+                var top = document.createElement("div")
+                top.className = "order-top"
+                var title = document.createElement("p")
+                var date = new Date(order.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })
+                title.textContent = "Order #" + order.id + " \u00B7 " + date
+                top.appendChild(title)
+                top.appendChild(badge(order.status))
+                card.appendChild(top)
+
+                order.order_items.forEach(function (item) {
+                    var line = document.createElement("p")
+                    line.className = "order-line"
+                    var left = document.createElement("span")
+                    left.textContent = item.product_name + " \u00D7 " + item.quantity
+                    var right = document.createElement("span")
+                    right.textContent = money(item.unit_price * item.quantity)
+                    line.appendChild(left)
+                    line.appendChild(right)
+                    card.appendChild(line)
+                })
+
+                var total = document.createElement("p")
+                total.className = "order-total"
+                total.textContent = "Total: " + money(order.total)
+                card.appendChild(total)
+
+                list.appendChild(card)
+            })
+        }
+
+        loadOrders()
+    </script>
+</body>
+</html>

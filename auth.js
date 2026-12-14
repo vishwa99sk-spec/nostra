@@ -49,6 +49,17 @@
         var p = document.createElement("p")
         if (itemClass) p.className = itemClass
 
+        if (user) {
+            // Logged-in customers also get a "My Orders" link
+            var ordersP = document.createElement("p")
+            if (itemClass) ordersP.className = itemClass
+            var ordersA = document.createElement("a")
+            ordersA.href = "orders.html"
+            ordersA.textContent = "My Orders"
+            ordersP.appendChild(ordersA)
+            box.appendChild(ordersP)
+        }
+
         var a = document.createElement("a")
         if (user) {
             a.href = "#"
