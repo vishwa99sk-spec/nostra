@@ -7,7 +7,7 @@ async function loadProducts() {
 
     var result = await db
         .from("products")
-        .select("id, name, price, image_url")
+        .select("id, name, price, image_url, stock")
         .order("id")
 
     if (result.error) {
@@ -38,14 +38,32 @@ async function loadProducts() {
         box.appendChild(name)
         box.appendChild(price)
 
+        // Low stock warning
+        if (product.stock > 0 && product.stock <= 5) {
+            var low = document.createElement("p")
+            low.textContent = "Only " + product.stock + " left"
+            low.style.color = "#c0392b"
+            low.style.fontSize = "14px"
+            box.appendChild(low)
+        }
+
         var addBtn = document.createElement("button")
         addBtn.className = "add-cart-btn"
-        addBtn.textContent = "Add to cart"
-        addBtn.addEventListener("click", function () {
-            addToCart(product)
-            addBtn.textContent = "Added \u2713"
-            setTimeout(function () { addBtn.textContent = "Add to cart" }, 1000)
-        })
+
+        if (product.stock <= 0) {
+            // Sold out: button is disabled
+            addBtn.textContent = "Out of stock"
+            addBtn.disabled = true
+            addBtn.style.opacity = "0.5"
+            addBtn.style.cursor = "not-allowed"
+        } else {
+            addBtn.textContent = "Add to cart"
+            addBtn.addEventListener("click", function () {
+                addToCart(product)
+                addBtn.textContent = "Added \u2713"
+                setTimeout(function () { addBtn.textContent = "Add to cart" }, 1000)
+            })
+        }
         box.appendChild(addBtn)
         container.appendChild(box)
     })
