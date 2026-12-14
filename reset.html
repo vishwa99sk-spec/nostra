@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nostra</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="auth.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="icon" href="./img/logo nostra.png">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://kit.fontawesome.com/847fc91a5b.js" crossorigin="anonymous"></script>
+</head>
+<body>
+
+    <!-- navbar -->
+    <nav class="navbar">
+        <h1 class="head">Nostra</h1>
+
+        <div class="navbar-links">
+            <p><a href="index.html">Home</a></p>
+            <p><a href="collection.html">Collections</a></p>
+            <p><a href="about.html">About</a></p>
+            <p><a href="contact.html">Contact</a></p>
+        </div>
+
+        <div class="navbar-menu-toggle" onclick="showmenu()">
+            <i class="fa-solid fa-bars"></i>
+        </div>
+    </nav>
+
+    <!--sidenavbar-->
+    <div class="side-navbar">
+        <p style="text-align: end; margin-bottom: 20px; color: white;" onclick="closemenu()"><i class="fa-solid fa-xmark"></i></p>
+
+        <div class="side-navbar-links">
+            <p class="link-nav"><a href="index.html">Home</a></p>
+            <p class="link-nav"><a href="collection.html">Collections</a></p>
+            <p class="link-nav"><a href="about.html">About</a></p>
+            <p class="link-nav"><a href="contact.html">Contact</a></p>
+        </div>
+    </div>
+
+    <div class="auth-wrap">
+        <div class="auth-card">
+            <h1>Choose a new password</h1>
+            <form id="reset-form" style="display:none">
+                <label for="password">New password (at least 6 characters)</label>
+                <input type="password" id="password" required minlength="6" autocomplete="new-password">
+
+                <label for="confirm">Confirm new password</label>
+                <input type="password" id="confirm" required minlength="6" autocomplete="new-password">
+
+                <button type="submit" id="reset-btn">Save new password</button>
+            </form>
+            <p class="auth-status" id="status">Checking your link...</p>
+            <p class="auth-switch"><a href="forgot.html">Request a new link</a> &middot; <a href="login.html">Login</a></p>
+        </div>
+    </div>
+
+    <div class="footer">
+        <div class="footer-container">
+            <h1>Nostra</h1>
+            <p>Lorem ipsum dolor, sit amet consectetur adipisicing elit.</p>
+            <div class="icon-container">
+                <i style="color: white;" class="fa-brands fa-instagram"></i>
+                <i style="color: white;" class="fa-brands fa-twitter"></i>
+                <i style="color: white;" class="fa-brands fa-facebook"></i>
+            </div>
+            <p>@2026 Nostra.com</p>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+    <script src="supabase-config.js"></script>
+    <script src="auth.js"></script>
+    <script>
+        var sidenavbar = document.querySelector(".side-navbar")
+        function showmenu() { sidenavbar.style.left = "0" }
+        function closemenu() { sidenavbar.style.left = "-50%" }
+
+
+        var form = document.getElementById("reset-form")
+        var statusMsg = document.getElementById("status")
+        var button = document.getElementById("reset-btn")
+
+        function showForm() {
+            form.style.display = "block"
+            statusMsg.textContent = ""
+        }
+
+        // The link in the email logs the customer in briefly, just for this page
+        db.auth.onAuthStateChange(function (event) {
+            if (event === "PASSWORD_RECOVERY") showForm()
+        })
+
+        setTimeout(async function () {
+            if (form.style.display === "block") return
+            var session = await db.auth.getSession()
+            if (session.data.session) {
+                showForm()
+            } else {
+                statusMsg.style.color = "#ff8a8a"
+                statusMsg.textContent = "This link is invalid or has expired. Please request a new one."
+            }
+        }, 1500)
+
+        form.addEventListener("submit", async function (e) {
+            e.preventDefault()
+            var password = document.getElementById("password").value
+            var confirm = document.getElementById("confirm").value
+
+            if (password !== confirm) {
+                statusMsg.style.color = "#ff8a8a"
+                statusMsg.textContent = "Passwords do not match."
+                return
+            }
+
+            button.disabled = true
+            statusMsg.style.color = "white"
+            statusMsg.textContent = "Saving..."
+
+            var result = await db.auth.updateUser({ password: password })
+            button.disabled = false
+
+            if (result.error) {
+                statusMsg.style.color = "#ff8a8a"
+                statusMsg.textContent = result.error.message
+                return
+            }
+
+            statusMsg.style.color = "#7dff9b"
+            statusMsg.textContent = "Password updated! Taking you to the home page..."
+            setTimeout(function () { window.location.href = "index.html" }, 1500)
+        })
+    </script>
+</body>
+</html>
